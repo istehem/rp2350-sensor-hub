@@ -4411,9 +4411,9 @@ checksum = "562d481066bde0658276a35467c4af00bdc6ee726305698a55b86e61d7ad82bb"
 
 [[package]]
 name = "u8g2-fonts"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ce3199e4c7d98a0a47ddd5ae9cde5a4e944d316319e3208527de504f4e76032"
+checksum = "29ca8ebd6b6cf7d8824a58b38d02b1b19b9604795fdf334deb76564f27853ba1"
 dependencies = [
  "embedded-graphics-core",
 ]
