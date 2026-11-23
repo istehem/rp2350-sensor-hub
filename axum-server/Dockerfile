@@ -1,7 +1,7 @@
 ARG PLATFORM=linux/amd64
 ARG ARCH_TARGET=x86_64-unknown-linux-gnu
 
-FROM rust:1.97-slim AS builder
+FROM rust:1.100-slim AS builder
 
 ARG ARCH_TARGET
 ARG REST_USER
