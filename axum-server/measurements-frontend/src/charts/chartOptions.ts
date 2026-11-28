@@ -94,7 +94,6 @@ export function calculateMeasurementAxisMinMax<T>(
   }
 }
 
-
 export function generateChartOptions(
   title: string,
   yAxisMinMax: MeasurementAxisMinMax,
