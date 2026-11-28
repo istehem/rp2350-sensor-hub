@@ -140,6 +140,7 @@ export function generateChartOptions(
           return false
         },
         bodyAlign: 'center',
+        titleAlign: 'center',
         callbacks: {
           afterBody: (items) => {
             if (items.length > 0) {
