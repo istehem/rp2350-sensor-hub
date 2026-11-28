@@ -1,5 +1,6 @@
 import type { ChartOptions, TooltipItem, ChartDataset, Point } from 'chart.js'
 import * as O from 'fp-ts/Option'
+import { isPoint } from './utils'
 
 interface Colors {
   textColor: string
@@ -93,16 +94,6 @@ export function calculateMeasurementAxisMinMax<T>(
   }
 }
 
-function isPoint(value: unknown): value is Point {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    'x' in value &&
-    'y' in value &&
-    typeof (value as Point).x === 'number' &&
-    typeof (value as Point).y === 'number'
-  )
-}
 
 export function generateChartOptions(
   title: string,
