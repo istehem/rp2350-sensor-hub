@@ -2,6 +2,7 @@ import type { ChartOptions, TooltipItem, ChartDataset, Point } from 'chart.js'
 import * as O from 'fp-ts/Option'
 import { isPoint } from './utils'
 import { MAXIMUM_LABEL, MINIMUM_LABEL } from './constants'
+import { pipe } from 'fp-ts/lib/function'
 
 interface Colors {
   textColor: string
@@ -95,6 +96,20 @@ export function calculateMeasurementAxisMinMax<T>(
   }
 }
 
+function pointAtIndexInDataset(
+  dataset: ChartDataset,
+  chartLabel: string,
+  index: number,
+): O.Option<Point> {
+  if (dataset.label == chartLabel) {
+    const value = dataset.data[index]
+    if (isPoint(value)) {
+      return O.some(value)
+    }
+  }
+  return O.none
+}
+
 export function generateChartOptions(
   title: string,
   yAxisMinMax: MeasurementAxisMinMax,
@@ -132,7 +147,7 @@ export function generateChartOptions(
             return ![MINIMUM_LABEL, MAXIMUM_LABEL].includes(legendItem.text)
           },
         },
-        onClick: () => {},
+        onClick: () => { },
       },
       tooltip: {
         filter: (item) => {
@@ -146,23 +161,19 @@ export function generateChartOptions(
         callbacks: {
           afterBody: (items) => {
             if (items.length > 0) {
-              const idx = items[0].dataIndex
-              const datasets: ChartDataset[] = items[0].chart.data.datasets
+              const index = items[0].dataIndex
+              const datasets = items[0].chart.data.datasets
               let maximum: O.Option<Point> = O.none
               let minimum: O.Option<Point> = O.none
               for (const set of datasets) {
-                if (set.label == MAXIMUM_LABEL) {
-                  const value = set.data[idx]
-                  if (isPoint(value)) {
-                    maximum = O.some(value)
-                  }
-                }
-                if (set.label == MINIMUM_LABEL) {
-                  const value = set.data[idx]
-                  if (isPoint(value)) {
-                    minimum = O.some(value)
-                  }
-                }
+                maximum = pipe(
+                  maximum,
+                  O.orElse(() => pointAtIndexInDataset(set, MAXIMUM_LABEL, index)),
+                )
+                minimum = pipe(
+                  minimum,
+                  O.orElse(() => pointAtIndexInDataset(set, MINIMUM_LABEL, index)),
+                )
               }
               if (O.isSome(minimum) && O.isSome(maximum)) {
                 return `(${minimum.value.y}, ${maximum.value.y})`
