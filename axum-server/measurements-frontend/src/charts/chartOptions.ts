@@ -1,6 +1,7 @@
 import type { ChartOptions, TooltipItem, ChartDataset, Point } from 'chart.js'
 import * as O from 'fp-ts/Option'
 import { isPoint } from './utils'
+import { MAXIMUM_LABEL, MINIMUM_LABEL } from './constants'
 
 interface Colors {
   textColor: string
@@ -128,14 +129,15 @@ export function generateChartOptions(
         labels: {
           color: colors.textColor,
           filter: function (legendItem) {
-            return !['minimum', 'maximum'].includes(legendItem.text)
+            return ![MINIMUM_LABEL, MAXIMUM_LABEL].includes(legendItem.text)
           },
         },
+        onClick: () => {},
       },
       tooltip: {
         filter: (item) => {
           if (item.dataset.label) {
-            return !['minimum', 'maximum'].includes(item.dataset.label)
+            return ![MINIMUM_LABEL, MAXIMUM_LABEL].includes(item.dataset.label)
           }
           return false
         },
@@ -149,13 +151,13 @@ export function generateChartOptions(
               let maximum: O.Option<Point> = O.none
               let minimum: O.Option<Point> = O.none
               for (const set of datasets) {
-                if (set.label == 'maximum') {
+                if (set.label == MAXIMUM_LABEL) {
                   const value = set.data[idx]
                   if (isPoint(value)) {
                     maximum = O.some(value)
                   }
                 }
-                if (set.label == 'minimum') {
+                if (set.label == MINIMUM_LABEL) {
                   const value = set.data[idx]
                   if (isPoint(value)) {
                     minimum = O.some(value)

@@ -10,6 +10,7 @@ import { MeasurementsCodec, MeasurementSnapshotsCodec } from '../assets.ts'
 
 import ErrorPanel from '../ErrorPanel.vue'
 import { calculateMeasurementAxisMinMax, generateChartOptions, tension } from './chartOptions.ts'
+import { MAXIMUM_LABEL, MINIMUM_LABEL } from './constants.ts'
 
 const UNREACHABLE_ERROR = '[UNREACHABLE] received value has type which can not be plotted.'
 
@@ -40,7 +41,7 @@ function measurementSnapshotsToChartData(measurements: MeasurementSnapshot[]): C
   return {
     datasets: [
       {
-        label: 'maximum',
+        label: MAXIMUM_LABEL,
         data: maximumData,
         borderColor: 'transparent',
         backgroundColor: properties.bandDatasetColor,
@@ -50,7 +51,7 @@ function measurementSnapshotsToChartData(measurements: MeasurementSnapshot[]): C
         order: 1,
       },
       {
-        label: 'minimum',
+        label: MINIMUM_LABEL,
         data: minimumData,
         borderColor: 'transparent',
         backgroundColor: properties.bandDatasetColor,
