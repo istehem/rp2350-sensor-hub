@@ -147,7 +147,7 @@ export function generateChartOptions(
             return ![MINIMUM_LABEL, MAXIMUM_LABEL].includes(legendItem.text)
           },
         },
-        onClick: () => { },
+        onClick: () => {},
       },
       tooltip: {
         filter: (item) => {
