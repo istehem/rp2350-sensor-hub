@@ -147,7 +147,7 @@ export function generateChartOptions(
             return ![MINIMUM_LABEL, MAXIMUM_LABEL].includes(legendItem.text)
           },
         },
-        onClick: () => {},
+        onClick: () => { },
       },
       tooltip: {
         filter: (item) => {
@@ -160,7 +160,7 @@ export function generateChartOptions(
         titleAlign: 'center',
         callbacks: {
           afterBody: (items) => {
-            if (items.length > 0) {
+            if (items.length > 0 && items[0] != undefined) {
               const index = items[0].dataIndex
               const datasets = items[0].chart.data.datasets
               let maximum: O.Option<Point> = O.none
