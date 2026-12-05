@@ -6,7 +6,7 @@ publish = false
 
 [dev-dependencies]
 lazy_static = "1.5.0"
-rstest = "0.28.0"
+rstest = "0.29.1"
 tracing = "0.1.44"
 test-log = { version = "0.2.21", features = ["trace"] }
 embedded-graphics = { workspace = true }
@@ -15,7 +15,7 @@ rand = { workspace = true, default-features = true }
 pico-display = { path = "../crates/pico-display" }
 game-logic = { path = "../crates/game-logic" }
 rp2350-sensor-hub = { path = "..", default-features = false }
-tokio = { version = "1.53.1", features = ["full"] }
+tokio = { version = "1.54.1", features = ["full"] }
 reqwless = { workspace = true }
 std-embedded-nal-async = "0.4.0"
 embassy-sync = { version = "0.8.0", features = ["defmt", "std"] }
