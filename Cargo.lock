@@ -1854,7 +1854,7 @@ name = "game-logic"
 version = "0.1.0"
 dependencies = [
  "pico-display",
- "rand 0.10.2",
+ "rand 0.10.4",
 ]
 
 [[package]]
@@ -2958,7 +2958,7 @@ version = "0.1.0"
 dependencies = [
  "embedded-graphics",
  "num-traits",
- "rand 0.10.2",
+ "rand 0.10.4",
  "trait-set",
  "u8g2-fonts",
 ]
@@ -3337,9 +3337,9 @@ dependencies = [
 
 [[package]]
 name = "rand"
-version = "0.10.2"
+version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80"
+checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
 dependencies = [
  "chacha20",
  "getrandom 0.4.2",
@@ -3618,7 +3618,7 @@ dependencies = [
  "panic-probe",
  "pico-display",
  "portable-atomic",
- "rand 0.10.2",
+ "rand 0.10.4",
  "reqwless",
  "serde",
  "serde-json-core",
@@ -4170,7 +4170,7 @@ dependencies = [
  "image",
  "lazy_static",
  "pico-display",
- "rand 0.10.2",
+ "rand 0.10.4",
  "reqwless",
  "rp2350-sensor-hub",
  "rstest",
