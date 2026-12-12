@@ -22,11 +22,13 @@ async fn main() {
         .with_env_filter(EnvFilter::from_default_env())
         .init();
 
+    let measurements = Arc::new(Mutex::new(AllocRingBuffer::new(5000)));
+
     let (tx, rx) = mpsc::channel(5);
-    tokio::spawn(persister::event_handler(rx));
+    tokio::spawn(persister::event_handler(rx, measurements.clone()));
 
     let state = AppState {
-        measurements: Arc::new(Mutex::new(AllocRingBuffer::new(5000))),
+        measurements,
         notifier: tx,
     };
 
