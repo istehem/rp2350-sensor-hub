@@ -2,6 +2,7 @@ use chrono::{DateTime, Utc};
 use ringbuffer::AllocRingBuffer;
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
+use tokio::sync::mpsc::Sender;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Measurement {
@@ -13,6 +14,7 @@ pub struct Measurement {
 #[derive(Clone)]
 pub struct AppState {
     pub measurements: Arc<Mutex<AllocRingBuffer<Measurement>>>,
+    pub notifier: Sender<()>,
 }
 
 #[derive(Deserialize)]
@@ -22,6 +24,10 @@ pub struct Params {
 
 pub mod utils {
     pub mod chunk;
+}
+
+pub mod store {
+    pub mod persister;
 }
 
 pub mod api {

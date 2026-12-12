@@ -7,9 +7,11 @@ use axum::{
 use axum_server::AppState;
 use axum_server::api::{measurement_snapshots, measurements, version};
 use axum_server::static_content;
+use axum_server::store::persister;
 use ringbuffer::AllocRingBuffer;
 use std::sync::{Arc, Mutex};
 use tokio::signal::unix::{SignalKind, signal};
+use tokio::sync::mpsc;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::info;
 use tracing_subscriber::EnvFilter;
@@ -20,8 +22,12 @@ async fn main() {
         .with_env_filter(EnvFilter::from_default_env())
         .init();
 
+    let (tx, rx) = mpsc::channel(5);
+    tokio::spawn(persister::event_handler(rx));
+
     let state = AppState {
         measurements: Arc::new(Mutex::new(AllocRingBuffer::new(5000))),
+        notifier: tx,
     };
 
     let cors = CorsLayer::new()

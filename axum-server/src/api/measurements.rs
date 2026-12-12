@@ -9,7 +9,7 @@ use axum_extra::{
 use chrono::Utc;
 use ringbuffer::RingBuffer;
 use serde::Deserialize;
-use tracing::debug;
+use tracing::{debug, warn};
 
 const USER: &str = env!("REST_USER");
 const PASSWORD: &str = env!("REST_USER_PASSWORD");
@@ -26,18 +26,22 @@ pub async fn create_measurement(
     Json(payload): Json<CreateMeasurement>,
 ) -> Result<(StatusCode, Json<Measurement>), MeasurementError> {
     validate_authorization(auth)?;
-
     let measurement = Measurement {
         date: Utc::now(),
         temperature: payload.temperature,
         humidity: payload.humidity,
     };
-    let mut measurements = state
-        .measurements
-        .lock()
-        .map_err(|_| MeasurementError::Unreadable)?;
-    measurements.enqueue(measurement);
-    debug!("new measurement: {:?}", measurement);
+    {
+        let mut measurements = state
+            .measurements
+            .lock()
+            .map_err(|_| MeasurementError::Unreadable)?;
+        measurements.enqueue(measurement);
+        debug!("new measurement: {:?}", measurement);
+    }
+    if state.notifier.send(()).await.is_err() {
+        warn!("failed to send measurement created notification");
+    }
 
     Ok((StatusCode::CREATED, Json(measurement)))
 }
