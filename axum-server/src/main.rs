@@ -5,10 +5,12 @@ use axum::{
     routing::{get, post},
 };
 use axum_server::AppState;
+use axum_server::Measurement;
 use axum_server::api::{measurement_snapshots, measurements, version};
 use axum_server::static_content;
-use axum_server::store::persister;
+use axum_server::store::{persister, restorer};
 use ringbuffer::AllocRingBuffer;
+use ringbuffer::RingBuffer;
 use std::sync::{Arc, Mutex};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc;
@@ -22,7 +24,14 @@ async fn main() {
         .with_env_filter(EnvFilter::from_default_env())
         .init();
 
-    let measurements = Arc::new(Mutex::new(AllocRingBuffer::new(5000)));
+    let restored_measurements = restorer::restore().await;
+
+    let mut initial_measurements: AllocRingBuffer<Measurement> = AllocRingBuffer::new(5000);
+    for measurement in restored_measurements {
+        initial_measurements.enqueue(measurement);
+    }
+
+    let measurements = Arc::new(Mutex::new(initial_measurements));
 
     let (tx, rx) = mpsc::channel(5);
     tokio::spawn(persister::event_handler(rx, measurements.clone()));

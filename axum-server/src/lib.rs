@@ -28,6 +28,7 @@ pub mod utils {
 
 pub mod store {
     pub mod persister;
+    pub mod restorer;
 }
 
 pub mod api {
