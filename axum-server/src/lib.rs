@@ -27,6 +27,7 @@ pub mod utils {
 }
 
 pub mod store {
+    pub mod common;
     pub mod persister;
     pub mod restorer;
 }

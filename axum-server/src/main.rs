@@ -8,7 +8,7 @@ use axum_server::AppState;
 use axum_server::Measurement;
 use axum_server::api::{measurement_snapshots, measurements, version};
 use axum_server::static_content;
-use axum_server::store::{persister, restorer};
+use axum_server::store::{common::s3_client, persister, restorer};
 use ringbuffer::AllocRingBuffer;
 use ringbuffer::RingBuffer;
 use std::sync::{Arc, Mutex};
@@ -24,7 +24,8 @@ async fn main() {
         .with_env_filter(EnvFilter::from_default_env())
         .init();
 
-    let restored_measurements = restorer::restore().await;
+    let s3_client = s3_client();
+    let restored_measurements = restorer::restore(&s3_client).await;
 
     let mut initial_measurements: AllocRingBuffer<Measurement> = AllocRingBuffer::new(5000);
     for measurement in restored_measurements {
@@ -34,7 +35,11 @@ async fn main() {
     let measurements = Arc::new(Mutex::new(initial_measurements));
 
     let (tx, rx) = mpsc::channel(5);
-    tokio::spawn(persister::event_handler(rx, measurements.clone()));
+    tokio::spawn(persister::event_handler(
+        s3_client,
+        rx,
+        measurements.clone(),
+    ));
 
     let state = AppState {
         measurements,

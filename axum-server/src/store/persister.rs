@@ -1,17 +1,11 @@
 use crate::Measurement;
-use aws_sdk_s3::{Client, Config, config::Credentials, error::SdkError};
-use aws_types::region::Region;
+use crate::store::common::{BoxError, RUSTFS_BUCKET, ensure_bucket};
+use aws_sdk_s3::Client;
 use chrono::Utc;
 use ringbuffer::{AllocRingBuffer, RingBuffer};
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc::Receiver;
 use tracing::{debug, warn};
-
-const RUSTFS_ACCESS_KEY: &str = env!("RUSTFS_ACCESS_KEY");
-const RUSTFS_SECRET_KEY: &str = env!("RUSTFS_SECRET_KEY");
-const RUSTFS_BUCKET: &str = "measurements";
-
-type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 struct ObjectKey {
     folder_name: String,
@@ -32,10 +26,10 @@ impl ObjectKey {
 }
 
 pub async fn event_handler(
+    s3_client: Client,
     mut receiver: Receiver<()>,
     measurements: Arc<Mutex<AllocRingBuffer<Measurement>>>,
 ) {
-    let s3_client = s3_client();
     let ensure_bucket_result = ensure_bucket(&s3_client, RUSTFS_BUCKET).await;
     if let Err(err) = ensure_bucket_result {
         warn!(
@@ -72,25 +66,6 @@ pub async fn event_handler(
     }
 }
 
-fn s3_client() -> Client {
-    Client::from_conf(s3_config())
-}
-
-fn s3_config() -> Config {
-    aws_sdk_s3::Config::builder()
-        .region(Region::new("us-east-1"))
-        .endpoint_url("http://rustfs:9000")
-        .credentials_provider(Credentials::new(
-            RUSTFS_ACCESS_KEY,
-            RUSTFS_SECRET_KEY,
-            None,
-            None,
-            "rustfs",
-        ))
-        .force_path_style(true)
-        .build()
-}
-
 fn new_measurements(
     measurements: &AllocRingBuffer<Measurement>,
     new_data_count: &i32,
@@ -100,22 +75,6 @@ fn new_measurements(
         .filter_map(|i| measurements.get_signed(-(i as isize)).copied())
         .collect();
     new_measurements
-}
-
-async fn ensure_bucket(client: &Client, bucket: &str) -> Result<(), BoxError> {
-    match client.head_bucket().bucket(bucket).send().await {
-        Ok(_) => {}
-        Err(e) => {
-            if let SdkError::ServiceError(ref se) = e
-                && se.raw().status().as_u16() == 404
-            {
-                client.create_bucket().bucket(bucket).send().await?;
-                return Ok(());
-            }
-            return Err(Box::new(e));
-        }
-    }
-    Ok(())
 }
 
 async fn dump(s3_client: &Client, measurements: Vec<Measurement>) {
