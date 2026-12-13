@@ -10,7 +10,7 @@ const RUSTFS_SECRET_KEY: &str = env!("RUSTFS_SECRET_KEY");
 pub const RUSTFS_BUCKET: &str = "measurements";
 
 pub struct ObjectKey {
-    folder_name: String,
+    pub folder_name: String,
     file_base_name: i64,
 }
 
