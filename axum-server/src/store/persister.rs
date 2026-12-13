@@ -1,7 +1,7 @@
 use crate::Measurement;
-use aws_sdk_s3::primitives::ByteStream;
 use aws_sdk_s3::{Client, Config, config::Credentials, error::SdkError};
 use aws_types::region::Region;
+use chrono::Utc;
 use ringbuffer::{AllocRingBuffer, RingBuffer};
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc::Receiver;
@@ -13,10 +13,38 @@ const RUSTFS_BUCKET: &str = "measurements";
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+struct ObjectKey {
+    folder_name: String,
+    file_base_name: i64,
+}
+
+impl ObjectKey {
+    pub fn create() -> Self {
+        let utc = Utc::now();
+        Self {
+            folder_name: utc.format("%Y-%m-%d").to_string(),
+            file_base_name: utc.timestamp_millis(),
+        }
+    }
+    pub fn key(&self) -> String {
+        format!("{}/{}.json", self.folder_name, self.file_base_name)
+    }
+}
+
 pub async fn event_handler(
     mut receiver: Receiver<()>,
     measurements: Arc<Mutex<AllocRingBuffer<Measurement>>>,
 ) {
+    let s3_client = s3_client();
+    let ensure_bucket_result = ensure_bucket(&s3_client, RUSTFS_BUCKET).await;
+    if let Err(err) = ensure_bucket_result {
+        warn!(
+            "Couldn't find or create a bucket. Data will not be persisted. The error was: {}",
+            err
+        );
+        return;
+    }
+
     let dump_every = 10; //360;
     let mut counter = 0;
     while receiver.recv().await.is_some() {
@@ -38,10 +66,14 @@ pub async fn event_handler(
                 }
             };
             if let Some(new_measurements) = new_measurements {
-                dump(new_measurements).await;
+                dump(&s3_client, new_measurements).await;
             }
         }
     }
+}
+
+fn s3_client() -> Client {
+    Client::from_conf(s3_config())
 }
 
 fn s3_config() -> Config {
@@ -70,7 +102,7 @@ fn new_measurements(
     new_measurements
 }
 
-async fn _ensure_bucket(client: &Client, bucket: &str) -> Result<(), BoxError> {
+async fn ensure_bucket(client: &Client, bucket: &str) -> Result<(), BoxError> {
     match client.head_bucket().bucket(bucket).send().await {
         Ok(_) => {}
         Err(e) => {
@@ -86,26 +118,26 @@ async fn _ensure_bucket(client: &Client, bucket: &str) -> Result<(), BoxError> {
     Ok(())
 }
 
-async fn dump(measurements: Vec<Measurement>) {
+async fn dump(s3_client: &Client, measurements: Vec<Measurement>) {
     debug!(
         "The threshold is reached, going to dump {} new data sets.",
         measurements.len()
     );
-    let result = upload(measurements).await;
+    let result = upload(s3_client, measurements).await;
     match result {
         Ok(_) => debug!("Data was uploaded successfully."),
         Err(err) => warn!("Failed to upload data with error: {}", err),
     }
 }
 
-async fn upload(_measurements: Vec<Measurement>) -> Result<(), BoxError> {
-    let config = s3_config();
-    let client = Client::from_conf(config);
-    client
+async fn upload(s3_client: &Client, measurements: Vec<Measurement>) -> Result<(), BoxError> {
+    let json_bytes = serde_json::to_vec(&measurements)?;
+
+    s3_client
         .put_object()
         .bucket(RUSTFS_BUCKET)
-        .key("hellworld/message.txt")
-        .body(ByteStream::from_static(b"hello world"))
+        .key(ObjectKey::create().key())
+        .body(json_bytes.into())
         .send()
         .await?;
     Ok(())
