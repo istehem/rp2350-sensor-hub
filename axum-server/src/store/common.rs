@@ -1,7 +1,7 @@
 use aws_sdk_s3::error::SdkError;
 use aws_sdk_s3::{Client, Config, config::Credentials};
 use aws_types::region::Region;
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 
 pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -14,14 +14,19 @@ pub struct ObjectKey {
     file_base_name: i64,
 }
 
+pub fn folder_name(datetime: DateTime<Utc>) -> String {
+    datetime.format("%Y-%m-%d").to_string()
+}
+
 impl ObjectKey {
     pub fn create() -> Self {
         let utc = Utc::now();
         Self {
-            folder_name: utc.format("%Y-%m-%d").to_string(),
+            folder_name: folder_name(utc),
             file_base_name: utc.timestamp_millis(),
         }
     }
+
     pub fn key(&self) -> String {
         format!("{}/{}.json", self.folder_name, self.file_base_name)
     }

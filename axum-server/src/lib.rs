@@ -30,6 +30,7 @@ pub struct Params {
 
 pub mod utils {
     pub mod chunk;
+    pub mod constants;
 }
 
 pub mod store {

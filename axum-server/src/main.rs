@@ -8,6 +8,7 @@ use axum_server::Measurement;
 use axum_server::api::{measurement_snapshots, measurements, version};
 use axum_server::static_content;
 use axum_server::store::{common::s3_client, persister, restorer};
+use axum_server::utils::constants::RING_BUFFER_CAPACITY;
 use axum_server::{AppState, Notification};
 use ringbuffer::AllocRingBuffer;
 use ringbuffer::RingBuffer;
@@ -29,7 +30,8 @@ async fn main() {
     let s3_client = s3_client();
     let restored_measurements = restorer::restore(&s3_client).await;
 
-    let mut initial_measurements: AllocRingBuffer<Measurement> = AllocRingBuffer::new(5000);
+    let mut initial_measurements: AllocRingBuffer<Measurement> =
+        AllocRingBuffer::new(RING_BUFFER_CAPACITY);
     for measurement in restored_measurements {
         initial_measurements.enqueue(measurement);
     }

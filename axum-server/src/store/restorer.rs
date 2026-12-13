@@ -1,8 +1,9 @@
 use crate::Measurement;
-use crate::store::common::{BoxError, ObjectKey, RUSTFS_BUCKET};
+use crate::store::common::{BoxError, RUSTFS_BUCKET, folder_name};
+use crate::utils::constants::RING_BUFFER_CAPACITY;
 use aws_sdk_s3::Client;
+use chrono::{Duration, Utc};
 use tracing::warn;
-
 pub async fn restore(s3_client: &Client) -> Vec<Measurement> {
     match get_most_recent_measurements(s3_client).await {
         Ok(measurements) => measurements,
@@ -16,10 +17,18 @@ pub async fn restore(s3_client: &Client) -> Vec<Measurement> {
     }
 }
 
-// TODO this only considers the current date. Yesterday should be considered as well if it's needed.
 async fn get_most_recent_measurements(s3_client: &Client) -> Result<Vec<Measurement>, BoxError> {
-    let keys = list_for_date(s3_client, &ObjectKey::create().folder_name).await?;
-    let measurements = get_from_s3(s3_client, &keys).await?;
+    let datetime = Utc::now();
+    let today = folder_name(datetime);
+    let yesterday = folder_name(datetime - Duration::days(1));
+
+    let mut keys = list_for_date(s3_client, &today).await?;
+    keys.extend(list_for_date(s3_client, &yesterday).await?);
+    keys.reverse(); // iterate newest-first for early break
+
+    let mut measurements = get_from_s3(s3_client, &keys).await?;
+    measurements.reverse(); // chronological order
+
     Ok(measurements)
 }
 
@@ -44,6 +53,9 @@ async fn list_for_date(s3_client: &Client, date_folder: &str) -> Result<Vec<Stri
 async fn get_from_s3(s3_client: &Client, keys: &[String]) -> Result<Vec<Measurement>, BoxError> {
     let mut result = Vec::new();
     for key in keys {
+        if result.len() >= RING_BUFFER_CAPACITY {
+            break;
+        }
         let resp = s3_client
             .get_object()
             .bucket(RUSTFS_BUCKET)
