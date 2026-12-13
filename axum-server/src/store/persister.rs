@@ -1,29 +1,10 @@
 use crate::Measurement;
-use crate::store::common::{BoxError, RUSTFS_BUCKET, ensure_bucket};
+use crate::store::common::{BoxError, ObjectKey, RUSTFS_BUCKET, ensure_bucket};
 use aws_sdk_s3::Client;
-use chrono::Utc;
 use ringbuffer::{AllocRingBuffer, RingBuffer};
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc::Receiver;
 use tracing::{debug, warn};
-
-struct ObjectKey {
-    folder_name: String,
-    file_base_name: i64,
-}
-
-impl ObjectKey {
-    pub fn create() -> Self {
-        let utc = Utc::now();
-        Self {
-            folder_name: utc.format("%Y-%m-%d").to_string(),
-            file_base_name: utc.timestamp_millis(),
-        }
-    }
-    pub fn key(&self) -> String {
-        format!("{}/{}.json", self.folder_name, self.file_base_name)
-    }
-}
 
 pub async fn event_handler(
     s3_client: Client,
