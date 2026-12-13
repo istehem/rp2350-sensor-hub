@@ -19,3 +19,5 @@ tokio = { version = "1.53.1", features = ["full"] }
 tower-http = { version = "0.7.0", features = ["cors"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+aws-sdk-s3 = { version = "1.165.0", features = ["behavior-version-latest"] }
+aws-types = "1.8.0"

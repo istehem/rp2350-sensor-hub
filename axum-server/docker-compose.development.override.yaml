@@ -8,6 +8,8 @@ services:
       args:
         - REST_USER=${DEV_REST_USER?}
         - REST_USER_PASSWORD=${DEV_REST_USER_PASSWORD?}
+        - RUSTFS_ACCESS_KEY=${DEV_RUSTFS_ACCESS_KEY?}
+        - RUSTFS_SECRET_KEY=${DEV_RUSTFS_SECRET_KEY?}
     restart: "no"
   rustfs:
     restart: "no"
