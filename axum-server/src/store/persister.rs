@@ -31,7 +31,6 @@ pub async fn event_handler(
                 match lock_result {
                     Ok(measurements) => {
                         let new_measurements = new_measurements(&measurements, &counter);
-                        counter = 0;
                         Some(new_measurements)
                     }
                     Err(_) => {
@@ -40,8 +39,10 @@ pub async fn event_handler(
                     }
                 }
             };
-            if let Some(new_measurements) = new_measurements {
-                dump(&s3_client, new_measurements).await;
+            if let Some(new_measurements) = new_measurements
+                && dump(&s3_client, new_measurements).await
+            {
+                counter = 0;
             }
         }
     }
@@ -58,7 +59,7 @@ fn new_measurements(
     new_measurements
 }
 
-async fn dump(s3_client: &Client, measurements: Vec<Measurement>) {
+async fn dump(s3_client: &Client, measurements: Vec<Measurement>) -> bool {
     debug!(
         "The threshold is reached, going to dump {} new data sets.",
         measurements.len()
@@ -66,8 +67,12 @@ async fn dump(s3_client: &Client, measurements: Vec<Measurement>) {
     let result = upload(s3_client, measurements).await;
     match result {
         Ok(_) => debug!("Data was uploaded successfully."),
-        Err(err) => warn!("Failed to upload data with error: {}", err),
+        Err(err) => {
+            warn!("Failed to upload data with error: {}", err);
+            return false;
+        }
     }
+    true
 }
 
 async fn upload(s3_client: &Client, measurements: Vec<Measurement>) -> Result<(), BoxError> {
