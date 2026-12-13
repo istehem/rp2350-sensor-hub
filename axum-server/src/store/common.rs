@@ -1,3 +1,4 @@
+use crate::utils::constants::{RUSTFS_BUCKET_REGION, RUSTFS_ENDPOINT_URL, RUSTFS_PROVIDER_NAME};
 use aws_sdk_s3::error::SdkError;
 use aws_sdk_s3::{Client, Config, config::Credentials};
 use aws_types::region::Region;
@@ -7,7 +8,6 @@ pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 const RUSTFS_ACCESS_KEY: &str = env!("RUSTFS_ACCESS_KEY");
 const RUSTFS_SECRET_KEY: &str = env!("RUSTFS_SECRET_KEY");
-pub const RUSTFS_BUCKET: &str = "measurements";
 
 pub struct ObjectKey {
     pub folder_name: String,
@@ -38,14 +38,14 @@ pub fn s3_client() -> Client {
 
 fn s3_config() -> Config {
     aws_sdk_s3::Config::builder()
-        .region(Region::new("us-east-1"))
-        .endpoint_url("http://rustfs:9000")
+        .region(Region::new(RUSTFS_BUCKET_REGION))
+        .endpoint_url(RUSTFS_ENDPOINT_URL)
         .credentials_provider(Credentials::new(
             RUSTFS_ACCESS_KEY,
             RUSTFS_SECRET_KEY,
             None,
             None,
-            "rustfs",
+            RUSTFS_PROVIDER_NAME,
         ))
         .force_path_style(true)
         .build()

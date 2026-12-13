@@ -1,6 +1,6 @@
 use crate::Measurement;
-use crate::store::common::{BoxError, RUSTFS_BUCKET, folder_name};
-use crate::utils::constants::RING_BUFFER_CAPACITY;
+use crate::store::common::{BoxError, folder_name};
+use crate::utils::constants::{RING_BUFFER_CAPACITY, RUSTFS_BUCKET};
 use aws_sdk_s3::Client;
 use chrono::{Duration, Utc};
 use tracing::warn;

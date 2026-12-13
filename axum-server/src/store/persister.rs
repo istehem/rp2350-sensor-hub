@@ -1,4 +1,5 @@
-use crate::store::common::{BoxError, ObjectKey, RUSTFS_BUCKET, ensure_bucket};
+use crate::store::common::{BoxError, ObjectKey, ensure_bucket};
+use crate::utils::constants::RUSTFS_BUCKET;
 use crate::{Measurement, Notification};
 use aws_sdk_s3::Client;
 use ringbuffer::{AllocRingBuffer, RingBuffer};
