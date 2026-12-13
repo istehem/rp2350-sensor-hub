@@ -11,10 +11,16 @@ pub struct Measurement {
     pub humidity: f64,
 }
 
+#[derive(PartialEq)]
+pub enum Notification {
+    MeasurementCreated,
+    Shutdown,
+}
+
 #[derive(Clone)]
 pub struct AppState {
     pub measurements: Arc<Mutex<AllocRingBuffer<Measurement>>>,
-    pub notifier: Sender<()>,
+    pub notifier: Sender<Notification>,
 }
 
 #[derive(Deserialize)]

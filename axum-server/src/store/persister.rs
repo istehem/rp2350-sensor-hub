@@ -1,5 +1,5 @@
-use crate::Measurement;
 use crate::store::common::{BoxError, ObjectKey, RUSTFS_BUCKET, ensure_bucket};
+use crate::{Measurement, Notification};
 use aws_sdk_s3::Client;
 use ringbuffer::{AllocRingBuffer, RingBuffer};
 use std::sync::{Arc, Mutex};
@@ -8,7 +8,7 @@ use tracing::{debug, warn};
 
 pub async fn event_handler(
     s3_client: Client,
-    mut receiver: Receiver<()>,
+    mut receiver: Receiver<Notification>,
     measurements: Arc<Mutex<AllocRingBuffer<Measurement>>>,
 ) {
     let ensure_bucket_result = ensure_bucket(&s3_client, RUSTFS_BUCKET).await;
@@ -22,10 +22,12 @@ pub async fn event_handler(
 
     let dump_every = 10; //360;
     let mut counter = 0;
-    while receiver.recv().await.is_some() {
-        counter += 1;
+    while let Some(notification) = receiver.recv().await {
+        if notification == Notification::MeasurementCreated {
+            counter += 1;
+        }
         debug!("Got a notification, counter reached {}.", counter);
-        if counter >= dump_every {
+        if counter >= dump_every || notification == Notification::Shutdown {
             let new_measurements = {
                 let lock_result = measurements.lock();
                 match lock_result {
@@ -44,6 +46,9 @@ pub async fn event_handler(
             {
                 counter = 0;
             }
+        }
+        if notification == Notification::Shutdown {
+            return;
         }
     }
 }

@@ -1,5 +1,5 @@
 use crate::api::error::MeasurementError;
-use crate::{AppState, Measurement, Params};
+use crate::{AppState, Measurement, Notification, Params};
 use axum::{Json, extract::State, http::StatusCode, response::Result};
 use axum_extra::{
     TypedHeader,
@@ -39,8 +39,13 @@ pub async fn create_measurement(
         measurements.enqueue(measurement);
         debug!("new measurement: {:?}", measurement);
     }
-    if state.notifier.send(()).await.is_err() {
-        warn!("failed to send measurement created notification");
+    if state
+        .notifier
+        .send(Notification::MeasurementCreated)
+        .await
+        .is_err()
+    {
+        warn!("Failed to send measurement created notification.");
     }
 
     Ok((StatusCode::CREATED, Json(measurement)))

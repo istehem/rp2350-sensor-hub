@@ -4,18 +4,20 @@ use axum::{
     response::IntoResponse,
     routing::{get, post},
 };
-use axum_server::AppState;
 use axum_server::Measurement;
 use axum_server::api::{measurement_snapshots, measurements, version};
 use axum_server::static_content;
 use axum_server::store::{common::s3_client, persister, restorer};
+use axum_server::{AppState, Notification};
 use ringbuffer::AllocRingBuffer;
 use ringbuffer::RingBuffer;
 use std::sync::{Arc, Mutex};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc;
+use tokio::sync::mpsc::Sender;
+use tokio::task::JoinHandle;
 use tower_http::cors::{Any, CorsLayer};
-use tracing::info;
+use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -35,7 +37,7 @@ async fn main() {
     let measurements = Arc::new(Mutex::new(initial_measurements));
 
     let (tx, rx) = mpsc::channel(5);
-    tokio::spawn(persister::event_handler(
+    let event_listener_handle = tokio::spawn(persister::event_handler(
         s3_client,
         rx,
         measurements.clone(),
@@ -43,7 +45,7 @@ async fn main() {
 
     let state = AppState {
         measurements,
-        notifier: tx,
+        notifier: tx.clone(),
     };
 
     let cors = CorsLayer::new()
@@ -75,15 +77,29 @@ async fn main() {
 
     info!("⚡️Server will listen to port: 5000");
     axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
+        .with_graceful_shutdown(shutdown_signal(tx, event_listener_handle))
         .await
         .unwrap();
 }
 
-async fn shutdown_signal() {
+async fn shutdown_signal(sender: Sender<Notification>, event_listener_handle: JoinHandle<()>) {
     let mut sigterm = signal(SignalKind::terminate()).expect("failed to install signal handler");
     sigterm.recv().await;
-    info!("SIGTERM received, shutting down...");
+    info!("SIGTERM received.");
+    if sender.send(Notification::Shutdown).await.is_err() {
+        warn!("Failed to send a shutdown notification.");
+        info!("Shutting down.");
+        return;
+    }
+    info!("Awaiting the event listener to process the shutdown event.");
+    if let Err(err) = event_listener_handle.await {
+        warn!(
+            "Awaiting the event listener to process the shutdown event failed: {}",
+            err
+        );
+    };
+
+    info!("Shutting down.");
 }
 
 async fn fallback(uri: Uri) -> impl IntoResponse {
