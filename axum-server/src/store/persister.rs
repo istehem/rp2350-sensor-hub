@@ -65,10 +65,7 @@ fn new_measurements(
 }
 
 async fn dump(s3_client: &Client, measurements: Vec<Measurement>) -> bool {
-    debug!(
-        "The threshold is reached, going to dump {} new data sets.",
-        measurements.len()
-    );
+    debug!("Going to dump {} new data sets.", measurements.len());
     let result = upload(s3_client, measurements).await;
     match result {
         Ok(_) => debug!("Data was uploaded successfully."),
