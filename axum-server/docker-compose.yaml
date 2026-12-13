@@ -27,7 +27,7 @@ services:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY?}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY?}
     volumes:
-      - ./rustfs/data:/app/data:U
+      - ./rustfs/data:/data:U
       - ./rustfs/logs:/app/logs:U
     restart: always
     healthcheck:

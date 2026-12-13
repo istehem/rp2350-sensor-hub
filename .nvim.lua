@@ -8,6 +8,8 @@ vim.g.rustaceanvim = {
 						REST_USER_PASSWORD = "",
 						WIFI_NETWORK = "",
 						WIFI_PASSWORD = "",
+						RUSTFS_ACCESS_KEY = "",
+						RUSTFS_SECRET_KEY = "",
 						MEASUREMENTS_SERVER_URL = "",
 						MEASUREMENTS_ENDPOINT = "",
 					},
