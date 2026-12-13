@@ -1,8 +1,16 @@
 services:
   server:
     image: localhost/axum-server:latest
+    environment:
+      - RUST_LOG=debug
     build:
       context: .
       args:
-        - REST_USER=${REST_USER}
-        - REST_USER_PASSWORD=${REST_USER_PASSWORD}
+        - REST_USER=${DEV_REST_USER?}
+        - REST_USER_PASSWORD=${DEV_REST_USER_PASSWORD?}
+    restart: "no"
+  rustfs:
+    restart: "no"
+    environment:
+      RUSTFS_ACCESS_KEY: ${DEV_RUSTFS_ACCESS_KEY?}
+      RUSTFS_SECRET_KEY: ${DEV_RUSTFS_SECRET_KEY?}

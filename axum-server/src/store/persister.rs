@@ -32,4 +32,8 @@ fn dump(measurements: &AllocRingBuffer<Measurement>, new_data_count: &i32) {
         new_data_count,
         measurements.len()
     );
+    let _new_measurements: Vec<Measurement> = (1..=*new_data_count)
+        .rev()
+        .filter_map(|i| measurements.get_signed(-(i as isize)).copied())
+        .collect();
 }
