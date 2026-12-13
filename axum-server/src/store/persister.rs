@@ -1,5 +1,5 @@
 use crate::store::common::{BoxError, ObjectKey, ensure_bucket};
-use crate::utils::constants::RUSTFS_BUCKET;
+use crate::utils::constants::{PERSIST_DATA_EVERY, RUSTFS_BUCKET};
 use crate::{Measurement, Notification};
 use aws_sdk_s3::Client;
 use ringbuffer::{AllocRingBuffer, RingBuffer};
@@ -21,14 +21,13 @@ pub async fn event_handler(
         return;
     }
 
-    let dump_every = 10; //360;
     let mut counter = 0;
     while let Some(notification) = receiver.recv().await {
         if notification == Notification::MeasurementCreated {
             counter += 1;
         }
         debug!("Got a notification, counter reached {}.", counter);
-        if counter >= dump_every || notification == Notification::Shutdown {
+        if counter >= PERSIST_DATA_EVERY || notification == Notification::Shutdown {
             let new_measurements = {
                 let lock_result = measurements.lock();
                 match lock_result {
