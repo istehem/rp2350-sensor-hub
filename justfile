@@ -4,7 +4,12 @@ PROJECT_ROOT := justfile_directory()
 
 DOCKER_REGISTRY := "192.168.132.170:5002"
 SERVER_MANIFEST := DOCKER_REGISTRY + "/axum-server:latest"
-SERVER_BUILD_ARGS := "--build-arg REST_USER=$REST_USER --build-arg REST_USER_PASSWORD=$REST_USER_PASSWORD --build-arg RUSTFS_ACCESS_KEY=$RUSTFS_ACCESS_KEY --build-arg RUSTFS_SECRET_KEY=$RUSTFS_SECRET_KEY"
+SERVER_BUILD_ARGS := (
+  "--build-arg REST_USER=$REST_USER " +
+  "--build-arg REST_USER_PASSWORD=$REST_USER_PASSWORD " +
+  "--build-arg RUSTFS_ACCESS_KEY=$RUSTFS_ACCESS_KEY " +
+  "--build-arg RUSTFS_SECRET_KEY=$RUSTFS_SECRET_KEY"
+)
 
 set dotenv-required
 set dotenv-path := "hub.env"
