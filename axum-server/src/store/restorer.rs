@@ -4,12 +4,13 @@ use crate::utils::constants::{RING_BUFFER_CAPACITY, RUSTFS_BUCKET};
 use aws_sdk_s3::Client;
 use chrono::{Duration, Utc};
 use tracing::warn;
+
 pub async fn restore(s3_client: &Client) -> Vec<Measurement> {
     match get_most_recent_measurements(s3_client).await {
         Ok(measurements) => measurements,
         Err(err) => {
             warn!(
-                "Couldn't restore measurements from the bucket. The error was {}",
+                "Couldn't restore measurements from the bucket. The error was: {}",
                 err
             );
             Vec::new()

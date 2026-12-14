@@ -25,8 +25,11 @@ pub async fn event_handler(
     while let Some(notification) = receiver.recv().await {
         if notification == Notification::MeasurementCreated {
             counter += 1;
+            debug!(
+                "Got a measurement created notification, counter reached: {}.",
+                counter
+            );
         }
-        debug!("Got a notification, counter reached {}.", counter);
         if counter >= PERSIST_DATA_EVERY || notification == Notification::Shutdown {
             let new_measurements = {
                 let lock_result = measurements.lock();

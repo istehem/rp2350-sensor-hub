@@ -88,6 +88,7 @@ async fn shutdown_signal(sender: Sender<Notification>, event_listener_handle: Jo
     let mut sigterm = signal(SignalKind::terminate()).expect("failed to install signal handler");
     sigterm.recv().await;
     info!("SIGTERM received.");
+
     if sender.send(Notification::Shutdown).await.is_err() {
         warn!("Failed to send a shutdown notification.");
         info!("Shutting down.");

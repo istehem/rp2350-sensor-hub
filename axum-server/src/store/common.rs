@@ -1,6 +1,5 @@
 use crate::utils::constants::{RUSTFS_BUCKET_REGION, RUSTFS_ENDPOINT_URL, RUSTFS_PROVIDER_NAME};
-use aws_sdk_s3::error::SdkError;
-use aws_sdk_s3::{Client, Config, config::Credentials};
+use aws_sdk_s3::{Client, Config, config::Credentials, error::SdkError};
 use aws_types::region::Region;
 use chrono::{DateTime, Utc};
 
