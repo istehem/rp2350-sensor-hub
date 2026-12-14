@@ -8,6 +8,7 @@ services:
       - RUST_LOG=info
     command: ["/usr/local/bin/axum-server"]
     restart: always
+    stop_grace_period: 10s
     depends_on:
       rustfs:
         condition: service_healthy
