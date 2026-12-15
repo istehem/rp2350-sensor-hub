@@ -55,7 +55,7 @@ pub async fn ensure_bucket(client: &Client, bucket: &str) -> Result<(), BoxError
         Ok(_) => {}
         Err(e) => {
             if let SdkError::ServiceError(ref se) = e
-                && se.raw().status().as_u16() == 404
+                && se.err().is_not_found()
             {
                 client.create_bucket().bucket(bucket).send().await?;
                 return Ok(());
