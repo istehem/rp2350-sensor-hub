@@ -8,16 +8,16 @@ edition = "2024"
 [dependencies]
 axum = "0.8.9"
 axum-extra = { version = "0.12.6", features = ["query", "typed-header"] }
-chrono = { version = "0.4.45", features = ["serde"] }
+chrono = { version = "0.4.46", features = ["serde"] }
 include_dir = "0.7.4"
 medians = "3.0.12"
 mime_guess = "2.0.5"
 ringbuffer = { version = "0.16.0", features = ["alloc"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.151"
-tokio = { version = "1.53.1", features = ["full"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["full"] }
 tower-http = { version = "0.7.0", features = ["cors"] }
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-aws-sdk-s3 = { version = "1.165.0", features = ["behavior-version-latest"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+aws-sdk-s3 = { version = "1.166.0", features = ["behavior-version-latest"] }
 aws-types = "1.8.0"
