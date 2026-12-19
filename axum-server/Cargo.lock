@@ -467,7 +467,7 @@ dependencies = [
 
 [[package]]
 name = "axum-server"
-version = "1.0.25"
+version = "1.0.26"
 dependencies = [
  "aws-sdk-s3",
  "aws-types",
