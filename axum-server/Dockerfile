@@ -21,9 +21,13 @@ RUN rustup target add $ARCH_TARGET && \
       gcc-aarch64-linux-gnu \
       libc6-dev-arm64-cross; \
     export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="aarch64-linux-gnu-gcc"; \
+  elif [ "${ARCH_TARGET}" = "x86_64-unknown-linux-gnu" ]; then \
+    apt-get update && apt-get install -y --no-install-recommends \
+      gcc-x86-64-linux-gnu \
+      libc6-dev-amd64-cross; \
+    export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="x86_64-linux-gnu-gcc"; \
   fi && \
   cargo build --release --target ${ARCH_TARGET}
-
 
 FROM --platform=$PLATFORM gcr.io/distroless/cc-debian13:latest
 
