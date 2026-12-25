@@ -10,7 +10,7 @@ SERVER_BUILD_ARGS := (
   "--build-arg RUSTFS_ACCESS_KEY=$RUSTFS_ACCESS_KEY " +
   "--build-arg RUSTFS_SECRET_KEY=$RUSTFS_SECRET_KEY"
 )
-COMPILE_ON_TARGET := env_var_or_default("COMPILE_ON_TARGET", "x86_64-unknown-linux-gnu") 
+COMPILE_ON_TARGET := env_var_or_default("COMPILE_ON_TARGET", "x86_64-unknown-linux-gnu")
 
 set dotenv-required
 set dotenv-path := "hub.env"
