@@ -10,6 +10,7 @@ SERVER_BUILD_ARGS := (
   "--build-arg RUSTFS_ACCESS_KEY=$RUSTFS_ACCESS_KEY " +
   "--build-arg RUSTFS_SECRET_KEY=$RUSTFS_SECRET_KEY"
 )
+COMPILE_ON_TARGET := env_var_or_default("COMPILE_ON_TARGET", "x86_64-unknown-linux-gnu") 
 
 set dotenv-required
 set dotenv-path := "hub.env"
@@ -81,17 +82,17 @@ fmt-check-server:
 # run all tests
 [group: 'test']
 test-all:
-  cargo test --target=x86_64-unknown-linux-gnu -p tests -- --nocapture
+  cargo test --target={{COMPILE_ON_TARGET}} -p tests -- --nocapture
 
 # TEST := die|game|game-logic|player|network
 [group: 'test']
 test TEST:
-  cargo test --target=x86_64-unknown-linux-gnu -p tests --test test-{{TEST}} -- --nocapture
+  cargo test --target={{COMPILE_ON_TARGET}} -p tests --test test-{{TEST}} -- --nocapture
 
 # TEST := game|network
 [group: 'test']
 ci-test TEST:
-  cargo test --no-default-features --target=x86_64-unknown-linux-gnu -p tests --test test-{{TEST}} -- --nocapture
+  cargo test --no-default-features --target={{COMPILE_ON_TARGET}} -p tests --test test-{{TEST}} -- --nocapture
 
 # build code for rp2350
 [group: 'build']
@@ -116,7 +117,7 @@ clippy-all-pico-no-temperature:
 # build the server
 [group: 'build']
 build-server:
-  cargo build --manifest-path ./axum-server/Cargo.toml --target=x86_64-unknown-linux-gnu
+  cargo build --manifest-path ./axum-server/Cargo.toml --target={{COMPILE_ON_TARGET}}
 
 # build the server podman image for amd64
 [group: 'build']
@@ -175,7 +176,7 @@ registry-delete DIGEST:
 # lint the server
 [group: 'lint']
 clippy-server:
-  cargo clippy --manifest-path ./axum-server/Cargo.toml --target=x86_64-unknown-linux-gnu -- --deny=warnings
+  cargo clippy --manifest-path ./axum-server/Cargo.toml --target={{COMPILE_ON_TARGET}} -- --deny=warnings
 
 # deploy and run the code on pico; debug probe required
 [group: 'run']
